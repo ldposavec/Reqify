@@ -2,7 +2,7 @@ INSERT INTO recruitment_users
     (id, email, password_hash, display_name, role, status, created_at, updated_at,
      last_login_at, password_change_at, mfa_enabled, version)
 SELECT
-    1, 'admin@reqify.local', 'local-development-only', 'Reqify Administrator',
+    1, 'admin@reqify.local', '$2a$12$5ZePBbIwPpm0B2o0rKztEuHgG0BUqipFUWnWKL7e9AJaHdH8LLnZm', 'Reqify Administrator',
     'ADMINISTRATOR', 'ACTIVE', TIMESTAMP '2026-01-01 09:00:00',
     TIMESTAMP '2026-01-01 09:00:00', NULL, NULL, FALSE, 0
 WHERE NOT EXISTS (SELECT 1 FROM recruitment_users WHERE id = 1);
@@ -11,7 +11,7 @@ INSERT INTO recruitment_users
     (id, email, password_hash, display_name, role, status, created_at, updated_at,
      last_login_at, password_change_at, mfa_enabled, version)
 SELECT
-    2, 'recruiter@reqify.local', 'local-development-only', 'Default Recruiter',
+    2, 'recruiter@reqify.local', '$2a$12$5ZePBbIwPpm0B2o0rKztEuHgG0BUqipFUWnWKL7e9AJaHdH8LLnZm', 'Default Recruiter',
     'RECRUITER', 'ACTIVE', TIMESTAMP '2026-01-01 09:00:00',
     TIMESTAMP '2026-01-01 09:00:00', NULL, NULL, FALSE, 0
 WHERE NOT EXISTS (SELECT 1 FROM recruitment_users WHERE id = 2);

@@ -1,14 +1,17 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
 import hr.algebra.rdojauf.lposavec.reqify.dto.UserDto;
+import hr.algebra.rdojauf.lposavec.reqify.dto.UserCreateRequestDto;
 import hr.algebra.rdojauf.lposavec.reqify.service.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/users")
+@PreAuthorize("hasRole('ADMINISTRATOR')")
 public class UserController {
     private final UserService service;
 
@@ -28,7 +31,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDto create(@RequestBody UserDto dto) {
+    public UserDto create(@RequestBody UserCreateRequestDto dto) {
         return service.save(dto);
     }
 
