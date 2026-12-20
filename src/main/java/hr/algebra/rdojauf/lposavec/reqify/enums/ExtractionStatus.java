@@ -5,5 +5,7 @@ public enum ExtractionStatus {
     REVIEW_REQUIRED,
     CONFIRMED,
     EDITED,
-    REMOVED
+    REMOVED,
+    FAILED,
+    RETRY_REQUESTED
 }

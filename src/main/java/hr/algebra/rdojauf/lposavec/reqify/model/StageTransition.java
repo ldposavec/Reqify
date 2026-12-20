@@ -6,8 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
-
 @Entity
 @Data
 @AllArgsConstructor
@@ -27,19 +25,16 @@ public class StageTransition {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private VacancyStage newStage;
 
-    @Column(nullable = false)
     private Integer actorUserId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private RecruitmentRole actorRole;
 
     @Column(length = 4000)
     private String comment;
 
     @Column(nullable = false, updatable = false)
-    private Integer createdAt;
+    private java.time.Instant createdAt;
 
-    @Column(nullable = false, updatable = false)
     private String authorizationPolicyVersion;
 }

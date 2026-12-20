@@ -26,22 +26,32 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public List<ReviewDto> getAll() {
-        return repository.findAll().stream().map(review -> new ReviewDto(
-                review.getId(),
-                review.getApplication() == null ? null : review.getApplication().getId(),
-                review.getType().name(),
-                review.getStatus().name(),
-                review.getNotes())).toList();
+        return repository.findAll().stream().map(this::toDto).toList();
+    }
+
+    @Override
+    public List<ReviewDto> getByApplicationId(Integer applicationId) {
+        if (!applicationRepository.existsById(applicationId)) {
+            throw new EntityNotFoundException("Application not found: " + applicationId);
+        }
+        return repository.findAllByApplication_Id(applicationId).stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Override
+    public ReviewDto getByApplicationIdAndId(Integer applicationId, Integer reviewId) {
+        return repository.findById(reviewId)
+                .filter(review -> review.getApplication() != null
+                        && review.getApplication().getId().equals(applicationId))
+                .map(this::toDto)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Review not found for application: " + applicationId + ", review: " + reviewId));
     }
 
     @Override
     public ReviewDto getById(Integer id) {
-        return repository.findById(id).map(review -> new ReviewDto(
-                        review.getId(),
-                        review.getApplication() == null ? null : review.getApplication().getId(),
-                        review.getType().name(),
-                        review.getStatus().name(),
-                        review.getNotes()))
+        return repository.findById(id).map(this::toDto)
                 .orElseThrow(() -> new EntityNotFoundException("Review not found: " + id));
     }
 
@@ -79,7 +89,7 @@ public class ReviewServiceImpl implements ReviewService {
     private ReviewDto toDto(ApplicationReview review) {
         return new ReviewDto(
                 review.getId(),
-                review.getApplication().getId(),
+                review.getApplication() == null ? null : review.getApplication().getId(),
                 review.getType().name(),
                 review.getStatus().name(),
                 review.getNotes());

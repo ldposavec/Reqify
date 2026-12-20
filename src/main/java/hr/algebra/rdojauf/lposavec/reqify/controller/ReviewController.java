@@ -1,11 +1,11 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
 import hr.algebra.rdojauf.lposavec.reqify.dto.ReviewDto;
-import hr.algebra.rdojauf.lposavec.reqify.dto.ApiResourceDto;
+import hr.algebra.rdojauf.lposavec.reqify.dto.ReviewTemplateDto;
 import hr.algebra.rdojauf.lposavec.reqify.service.ReviewService;
+import hr.algebra.rdojauf.lposavec.reqify.service.ReviewTemplateService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,9 +14,11 @@ import java.util.List;
 @RequestMapping("/reviews")
 public class ReviewController {
     private final ReviewService service;
+    private final ReviewTemplateService templateService;
 
-    public ReviewController(ReviewService service) {
+    public ReviewController(ReviewService service, ReviewTemplateService templateService) {
         this.service = service;
+        this.templateService = templateService;
     }
 
     @GetMapping
@@ -66,22 +68,24 @@ public class ReviewController {
     }
 
     @GetMapping("/review-templates")
-    public List<ApiResourceDto> templates() {
-        return List.of();
+    public ResponseEntity<List<ReviewTemplateDto>> templates() {
+        return ResponseEntity.ok(templateService.getAll());
     }
 
     @PostMapping("/review-templates")
-    public ApiResourceDto createTemplate(@RequestBody ApiResourceDto body) {
-        return new ApiResourceDto(null, "Review template created");
+    public ResponseEntity<ReviewTemplateDto> createTemplate(@RequestBody ReviewTemplateDto body) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(templateService.create(body));
     }
 
     @PatchMapping("/review-templates/{templateId}")
-    public ApiResourceDto patchTemplate(@PathVariable Integer templateId, @RequestBody ApiResourceDto body) {
-        return new ApiResourceDto(templateId, "Review template updated");
+    public ResponseEntity<ReviewTemplateDto> patchTemplate(
+            @PathVariable Integer templateId,
+            @RequestBody ReviewTemplateDto body) {
+        return ResponseEntity.ok(templateService.update(templateId, body));
     }
 
     @PostMapping("/review-templates/{templateId}/publish")
-    public ApiResourceDto publishTemplate(@PathVariable Integer templateId) {
-        return new ApiResourceDto(templateId, "Review template published");
+    public ResponseEntity<ReviewTemplateDto> publishTemplate(@PathVariable Integer templateId) {
+        return ResponseEntity.ok(templateService.publish(templateId));
     }
 }

@@ -45,6 +45,9 @@ public class Document {
     private String permanentStorageKey;
     private String sanitizedStorageKey;
 
+    @Column
+    private byte[] content;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DocumentStatus status;

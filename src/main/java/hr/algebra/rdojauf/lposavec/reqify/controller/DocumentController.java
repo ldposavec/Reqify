@@ -1,13 +1,18 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
 import hr.algebra.rdojauf.lposavec.reqify.dto.DocumentDto;
-import hr.algebra.rdojauf.lposavec.reqify.dto.ApiResourceDto;
+import hr.algebra.rdojauf.lposavec.reqify.dto.DocumentDownloadDto;
 import hr.algebra.rdojauf.lposavec.reqify.service.DocumentService;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -47,32 +52,48 @@ public class DocumentController {
     }
 
     @GetMapping("/{documentId}/status")
-    public ApiResourceDto status(@PathVariable Integer documentId) {
-        return new ApiResourceDto(documentId, service.getById(documentId).status());
+    public ResponseEntity<DocumentDto> status(@PathVariable Integer documentId) {
+        return ResponseEntity.ok(service.getById(documentId));
     }
 
     @GetMapping("/{documentId}/download")
-    public ApiResourceDto download(@PathVariable Integer documentId) {
-        return new ApiResourceDto(documentId, "Document " + service.getById(documentId).originalFileName());
+    public ResponseEntity<ByteArrayResource> download(@PathVariable Integer documentId) {
+        DocumentDownloadDto download = service.download(documentId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(download.mimeType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename*=UTF-8''"
+                                + java.net.URLEncoder.encode(download.fileName(), StandardCharsets.UTF_8)
+                                        .replace("+", "%20"))
+                .body(new ByteArrayResource(download.content()));
     }
 
     @PostMapping("/upload")
-    public ApiResourceDto upload(@RequestBody ApiResourceDto body) {
-        return new ApiResourceDto(null, "Document upload");
+    public ResponseEntity<DocumentDto> upload(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) Integer candidateId,
+            @RequestParam(required = false) Integer applicationId) throws IOException {
+        DocumentDto document = service.upload(
+                file.getOriginalFilename(),
+                file.getContentType(),
+                file.getBytes(),
+                candidateId,
+                applicationId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(document);
     }
 
     @GetMapping("/upload/{uploadId}")
-    public ApiResourceDto uploadStatus(@PathVariable Integer uploadId) {
-        return new ApiResourceDto(uploadId, "Upload");
+    public ResponseEntity<DocumentDto> uploadStatus(@PathVariable Integer uploadId) {
+        return ResponseEntity.ok(service.getById(uploadId));
     }
 
     @PostMapping("/upload/{uploadId}/complete")
-    public ApiResourceDto completeUpload(@PathVariable Integer uploadId) {
-        return new ApiResourceDto(uploadId, "Upload completed");
+    public ResponseEntity<DocumentDto> completeUpload(@PathVariable Integer uploadId) {
+        return ResponseEntity.ok(service.completeUpload(uploadId));
     }
 
     @PostMapping("/{documentId}/scan/retry")
-    public ApiResourceDto retryScan(@PathVariable Integer documentId) {
-        return new ApiResourceDto(documentId, "Document scan retry requested");
+    public ResponseEntity<DocumentDto> retryScan(@PathVariable Integer documentId) {
+        return ResponseEntity.ok(service.retryScan(documentId));
     }
 }

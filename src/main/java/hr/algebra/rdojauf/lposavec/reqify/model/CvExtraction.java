@@ -32,6 +32,9 @@ public class CvExtraction {
     @Column(length = 16000)
     private String structuredPayload;
 
+    @Column(length = 1000)
+    private String failureCode;
+
     private Instant createdAt;
     private Instant completedAt;
 

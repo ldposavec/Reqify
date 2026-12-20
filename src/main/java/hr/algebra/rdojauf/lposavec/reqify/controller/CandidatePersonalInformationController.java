@@ -1,7 +1,6 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
 import hr.algebra.rdojauf.lposavec.reqify.dto.CandidatePersonalInformationDto;
-import hr.algebra.rdojauf.lposavec.reqify.dto.ApiResourceDto;
 import hr.algebra.rdojauf.lposavec.reqify.service.CandidatePersonalInformationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RequestMapping;

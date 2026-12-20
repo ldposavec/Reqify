@@ -1,9 +1,11 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
 import hr.algebra.rdojauf.lposavec.reqify.dto.CandidateDto;
-import hr.algebra.rdojauf.lposavec.reqify.dto.ApiResourceDto;
+import hr.algebra.rdojauf.lposavec.reqify.dto.ApplicationDto;
+import hr.algebra.rdojauf.lposavec.reqify.service.ApplicationService;
 import hr.algebra.rdojauf.lposavec.reqify.service.CandidateService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +14,11 @@ import java.util.List;
 @RequestMapping("/candidates")
 public class CandidateController {
     private final CandidateService service;
+    private final ApplicationService applicationService;
 
-    public CandidateController(CandidateService service) {
+    public CandidateController(CandidateService service, ApplicationService applicationService) {
         this.service = service;
+        this.applicationService = applicationService;
     }
 
     @GetMapping
@@ -70,7 +74,7 @@ public class CandidateController {
     }
 
     @GetMapping("/{candidateId}/applications")
-    public List<ApiResourceDto> applications(@PathVariable Integer candidateId) {
-        return List.of();
+    public ResponseEntity<List<ApplicationDto>> applications(@PathVariable Integer candidateId) {
+        return ResponseEntity.ok(applicationService.getByCandidateId(candidateId));
     }
 }

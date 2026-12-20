@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface VacancyStageRepository extends JpaRepository<VacancyStage, Integer> {
+    java.util.List<VacancyStage> findAllByVacancy_IdOrderByDisplayOrderAsc(Integer vacancyId);
+    boolean existsByIdAndVacancy_Id(Integer id, Integer vacancyId);
 }

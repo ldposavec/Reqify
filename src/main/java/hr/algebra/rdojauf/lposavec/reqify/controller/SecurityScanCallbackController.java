@@ -1,13 +1,24 @@
 package hr.algebra.rdojauf.lposavec.reqify.controller;
 
-import hr.algebra.rdojauf.lposavec.reqify.dto.ApiResourceDto;
+import org.springframework.http.ResponseEntity;
+import hr.algebra.rdojauf.lposavec.reqify.dto.DocumentDto;
+import hr.algebra.rdojauf.lposavec.reqify.dto.SecurityScanResultDto;
+import hr.algebra.rdojauf.lposavec.reqify.service.DocumentService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/internal/v1/security-scans")
 public class SecurityScanCallbackController {
+    private final DocumentService documentService;
+
+    public SecurityScanCallbackController(DocumentService documentService) {
+        this.documentService = documentService;
+    }
+
     @PostMapping("/{scanId}/result")
-    public ApiResourceDto receive(@PathVariable Integer scanId, @RequestBody ApiResourceDto payload) {
-        return new ApiResourceDto(scanId, "Security scan result received");
+    public ResponseEntity<DocumentDto> receive(
+            @PathVariable Integer scanId,
+            @RequestBody SecurityScanResultDto result) {
+        return ResponseEntity.ok(documentService.receiveScanResult(scanId, result));
     }
 }
